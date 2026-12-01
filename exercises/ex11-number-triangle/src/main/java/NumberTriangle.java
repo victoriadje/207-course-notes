@@ -2,15 +2,16 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 /**
  * Exercise (Chapter: APIs, JSON, and Files) — reading data from a file into objects.
- *
  * This exercise practises reading data from a file and building a structure of
  * objects to represent it. You will complete two methods:
  * {@link #loadTriangle(String)} and {@link #retrieve(String)}.
  * Edit only this file.
- *
  * A {@code NumberTriangle} is like a tree, but some nodes in the structure have
  * two parents. The structure is shown below. Observe that the parents of e are b
  * and c, whereas d and f each only have one parent. Each row is complete and will
@@ -27,11 +28,9 @@ import java.nio.file.Path;
  * The sharing of nodes between rows is the interesting part: if {@code base} refers
  * to the topmost object, then {@code base.left.right == base.right.left} — they are
  * the very same object (aliasing), not two equal copies.
- *
  * This class is minimally defined and is only intended to be constructed using the
  * {@link #loadTriangle(String)} method. There is no code enforcing the structure
  * described above, and you do not have to write any either.
- *
  * Relevant reading: the file-reading section of the "APIs, JSON, and Files" chapter.
  */
 public class NumberTriangle {
@@ -109,7 +108,20 @@ public class NumberTriangle {
     //       value of wherever you ended up. An empty path means "stay here".
     //       Hint: String#charAt(int) and String#length() are all you need for the
     //       iterative version; a recursive version can use String#substring(1).
-    return 0;
+
+    NumberTriangle current = this;
+    //if(current == null) return 0;
+    int pathLength = path.length();
+    int index = 0;
+    while (index < pathLength) {
+      if (path.charAt(index) == 'l') {
+        current = current.left;
+      } else if (path.charAt(index) == 'r') {
+        current = current.right;
+      }
+      index++;
+    }
+    return current.getRoot();
   }
 
   /**
@@ -170,7 +182,7 @@ public class NumberTriangle {
     // TODO: define any variables that you want to use to keep track of things
     //       between iterations of the loop below (for example, the row of
     //       NumberTriangle objects that you built on the previous iteration).
-
+    List<NumberTriangle> prevLines = null;
     // We need to return the top of the NumberTriangle, so here is a variable for it.
     NumberTriangle top = null;
 
@@ -179,12 +191,28 @@ public class NumberTriangle {
 
       // Remove this line when you are done; it is here so that the starter code
       // prints the contents of the file when you run it.
-      System.out.println(line);
+      //System.out.println(line);
 
       // TODO: process the line. Splitting it on spaces gives you the numbers in
       //       this row; make a NumberTriangle for each one, then wire this row up
       //       as the children of the previous row. Remember the aliasing: the
       //       right child of one node is the left child of the next node over.
+      List<NumberTriangle> currLine =  new ArrayList<>();
+      String[] split = line.split(" ");
+      for(String number : split){
+        int num = Integer.parseInt(number);
+        NumberTriangle newNode = new NumberTriangle(num);
+        currLine.add(newNode);
+      }
+      if(prevLines == null){
+        top = currLine.get(0);
+      } else {
+        for (int i = 0; i < prevLines.size(); i++) {
+          prevLines.get(i).setLeft(currLine.get(i));
+          prevLines.get(i).setRight(currLine.get(i + 1));
+        }
+      }
+      prevLines = currLine;
 
       // read the next line
       line = br.readLine();
