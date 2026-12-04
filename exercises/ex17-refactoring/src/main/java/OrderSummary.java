@@ -9,7 +9,7 @@ import java.util.Locale;
  * <em>structure</em> of {@link #summarize(String, String[], double[])} without
  * changing what it does. When you are finished, every test in
  * {@code OrderSummaryTest} must <strong>still pass</strong>. That is the whole
- * point of refactoring: behaviour is preserved, design improves.
+ * point of refactoring: behavior is preserved, design improves.
  *
  * <p>Refactorings to apply (see the {@code // TODO} markers in the body):
  *
@@ -18,7 +18,7 @@ import java.util.Locale;
  *       a separate job and belongs in its own method; so is the per-item line
  *       formatting.
  *   <li><em>Split Loop</em> (13.5) — one loop currently does two unrelated jobs
- *       (totalling prices and counting premium items). Split it into two loops,
+ *       (totaling prices and counting premium items). Split it into two loops,
  *       each doing one thing, then consider extracting each into its own method.
  *   <li><em>Slide Statements</em> (13.6) — several accumulator variables are
  *       declared far above the code that uses them. Slide each declaration down
@@ -38,10 +38,13 @@ import java.util.Locale;
  * If a step turns the tests red, undo it and try a smaller one. Edit only this
  * file — {@code OrderSummaryTest} is off limits.
  *
- * <p>Relevant reading: 13.2 Extract Method, 13.5 Split Loop, 13.6 Slide
+ * <p>Relevant reading: 13.2 Extract Method, 13.5 Split Loop, 13.6-Slide
  * Statements.
  */
 public class OrderSummary {
+  private static final double DISCOUNT_THRESHOLD = 200;
+  private static final double DISCOUNT_PERCENT = 0.10;
+  private static final double TAX_RATE = 0.13;
 
   /**
    * Builds a human-readable, multi-line summary of an order.
@@ -55,34 +58,62 @@ public class OrderSummary {
    * @param itemPrices the price of each item, in the same order as {@code itemNames}
    * @return the formatted summary, with lines separated by {@code \n}
    */
+
   public static String summarize(String customer, String[] itemNames, double[] itemPrices) {
     // TODO (Slide Statements, 13.6): these three declarations are a long way from
     //      the code that first uses them. Slide each one down to its first use.
-    double subtotal = 0.0;
-    int premiumCount = 0;
-    double discount = 0.0;
+    double subtotal = calculateSubtotal(itemPrices);
+    int premiumCount = calculatePremiumCount(itemPrices);
+    double discount = calculateDiscount(subtotal);
 
-    // TODO (Split Loop, 13.5): this single loop does two unrelated jobs —
-    //      accumulating the subtotal and counting premium items. Split it into
-    //      two loops, then consider Extract Method (13.2) on each one.
+    double taxable = subtotal - discount;
+    double tax = taxable * TAX_RATE;
+    double total = taxable + tax;
+
+    return buildReport(customer,itemNames,itemPrices, premiumCount, subtotal, discount, tax,total);
+  }
+
+  private static double calculateSubtotal(double[] itemPrices) {
+
+    double subtotal = 0.0;
+
     for (int i = 0; i < itemPrices.length; i++) {
       subtotal += itemPrices[i];
-      if (itemPrices[i] >= 100.0) {
+    }
+
+    return subtotal;
+  }
+
+  private static int calculatePremiumCount(double[] itemPrices) {
+    int premiumCount = 0;
+
+    for (double itemPrice : itemPrices) {
+      if (itemPrice >= 100.0) {
         premiumCount++;
       }
     }
+    return premiumCount;
+  }
 
-    // TODO: replace the magic numbers below with named constants.
-    if (subtotal > 200.0) {
-      discount = subtotal * 0.10;
+  private  static double calculateDiscount(double subtotal) {
+
+    double discount = 0.0;
+    if (subtotal > DISCOUNT_THRESHOLD) {
+      discount = subtotal * DISCOUNT_PERCENT;
     }
-    double taxable = subtotal - discount;
-    double tax = taxable * 0.13;
-    double total = taxable + tax;
 
-    // TODO (Extract Method, 13.2): everything from here down is one job —
-    //      formatting the report. Pull it out into its own well-named method
-    //      (and the per-item line into a second one).
+    return discount;
+  }
+
+  private static String buildReport(String customer,
+                                    String[] itemNames,
+                                    double[] itemPrices,
+                                    int premiumCount,
+                                    double subtotal,
+                                    double discount,
+                                    double tax,
+                                    double total) {
+
     StringBuilder report = new StringBuilder();
     report.append("Order summary for ").append(customer).append("\n");
     report.append("----------------------\n");
