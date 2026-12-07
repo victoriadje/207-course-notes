@@ -29,17 +29,72 @@ abstract class Item {
 
 ' TODO: add boxes for Book and DVD. What differs between them — a whole class,
 '       or just the value of a loan-period field?
+class BorrowableItem {
+  - borrowableDays : int
+  - itemType : String
+  + getTitle() : String
+  + getLoanPeriod()
+  + getCatalogueNumber() : String
+  + isBorrowed() : bool
+  + addHold(memberId : String) : void
+}
+
 
 ' TODO: reference-only items cannot be borrowed at all. Decide how to say that
 '       in the diagram: a subclass, or an interface (e.g. "Borrowable") that
 '       only some items realize?
+class UnborrowableItem {
+  + getTitle() : String
+  + getCatalogueNumber() : String
 
+}
 ' TODO: add Member and Librarian. What do they have in common? Add the common
 '       supertype if you think one is warranted.
+abstract class User {
+  - name : String
+}
+class Librarian {
+  + addItem(newItem : Item, catalogue : Catalogue)
+  + waiveLataFee(member : User)
+}
 
+class Member {
+  - memberNumber : String
+  - totalBalance : double
+  + addHold(itemid : BorrowableItem)
+  + login(number : String) : boolean
+}
 ' TODO: add whatever represents a hold, and connect it to the classes that need
 '       to know about it.
+class Library {
+  - name : String
+  + borrowItem(member : User, item : Item) : Loan
+}
+class Catalogue {
+  + addHold(item : Item)
+  + findItem(item : Item)
+}
+class Loan {
+  - loanDate : Date
+  - loanDuedate : Date
+  - returned : bool
+}
 
 ' TODO: add the arrows between all of your types.
+Item <|-- BorrowableItem
+Item <|-- UnborrowableItem
+Item o-up-> "*"  Catalogue
+Catalogue o-up-> "*"  Library
+Library <|-- User
+User <|-- Member
+User <|-- Librarian
+Loan o-up-> "*"  Member
+Loan o-up-> "*"  BorrowableItem
+Member<.. Librarian
+Catalogue<.. Librarian
+Loan <..Library
+
+
+
 
 @enduml
